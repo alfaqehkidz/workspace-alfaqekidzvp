@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alfaqeh Kidz VP Workspace - Sticky Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body, h1, h2, h3, button, input, select, textarea {
+            font-family: 'Quicksand', sans-serif;
+        }
+        body {
+            background-color: #fbf5f6;
+            background-image: 
+                radial-gradient(#e5bcc3 1.3px, transparent 1.3px),
+                radial-gradient(#f1d5da 1.3px, transparent 1.3px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        /* Scrollbar Soft Red Burgundy */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f9eef0;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b86b77;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f3947;
+        }
+        /* Kesan Kertas Sticky Note */
+        .sticky-card {
+            position: relative;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 6px 16px -4px rgba(114, 34, 48, 0.08), 0 2px 4px -1px rgba(114, 34, 48, 0.04);
+        }
+        .sticky-card:hover {
+            transform: translateY(-4px) rotate(0deg) !important;
+            box-shadow: 0 14px 24px -6px rgba(114, 34, 48, 0.15);
+        }
+        /* Pita Pelekat (Washi Tape) di bahagian atas nota */
+        .washi-tape {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.5deg);
+            width: 76px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(4px);
+            border-left: 1px dashed rgba(158, 66, 80, 0.4);
+            border-right: 1px dashed rgba(158, 66, 80, 0.4);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        /* Bucu lipatan kertas */
+        .folded-corner {
+            position: relative;
+        }
+        .folded-corner::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, transparent 50%, rgba(114, 34, 48, 0.08) 50%);
+            border-top-left-radius: 6px;
+            pointer-events: none;
+        }
+        /* Sembunyikan scrollbar pada slider HP */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-[#f2d0d6] selection:text-[#5c1924] min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+    <!-- Halaman Utama Pemilihan Dashboard (Dua Butang Padat & Kemas di Tengah Skrin) -->
+    <div id="portal-landing-page" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 sm:p-8 bg-[#fbf5f6]/95 backdrop-blur-md">
+        <div class="w-full max-w-md flex flex-col items-center text-center">
+            <!-- Header Portal -->
+            <div class="mb-7 sm:mb-8">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-[#a33b4c] via-[#882d3c] to-[#681f2b] flex items-center justify-center text-white text-3xl sm:text-4xl shadow-xl shadow-[#e6c3c9] mx-auto mb-3.5">
+                    <i class="fa-solid fa-note-sticky"></i>
+                </div>
+                <span class="inline-block px-3.5 py-1 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] text-[#882d3c] text-[11px] sm:text-xs font-bold tracking-wider uppercase mb-2">
+                    🍷 Cawangan Villa Putra (VP)
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">Alfaqeh Kidz Workspace</h1>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">Pilih papan pemuka untuk meneruskan</p>
+            </div>
+
+            <!-- Dua Butang Pilihan Padat (Bersebelahan di HP & Desktop) -->
+            <div class="grid grid-cols-2 gap-3.5 sm:gap-4 w-full">
+                <!-- Butang Dashboard Guru -->
+                <button type="button" onclick="enterGuruDashboard()" class="sticky-card folded-corner group bg-[#fbeef0] hover:bg-white rounded-3xl border-2 border-[#ecc6cd] hover:border-[#882d3c] p-5 pt-7 flex flex-col items-center justify-center gap-3 text-center transition">
+                    <div class="washi-tape"></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#f5dce1] group-hover:bg-[#882d3c] text-[#882d3c] group-hover:text-white flex items-center justify-center text-xl sm:text-2xl transition shadow-2xs">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <span class="block text-sm sm:text-base font-bold text-[#661e2b]">Dashboard Guru</span>
+                        <span class="block text-[11px] text-[#882d3c]/80 font-semibold mt-0.5">Akses Terus</span>
+                    </div>
+                </button>
+
+                <!-- Butang Dashboard Admin -->
+                <button type="button" onclick="openAdminLandingLogin()" class="sticky-card folded-corner group bg-[#f9eaed] hover:bg-white rounded-3xl border-2 border-[#e4bec6] hover:border-[#882d3c] p-5 pt-7 flex flex-col items-center justify-center gap-3 text-center transition">
+                    <div class="washi-tape"></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#f2d6dc] group-hover:bg-[#882d3c] text-[#7a2332] group-hover:text-white flex items-center justify-center text-xl sm:text-2xl transition shadow-2xs">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <span class="block text-sm sm:text-base font-bold text-[#5c1824]">Dashboard Admin</span>
+                        <span class="block text-[11px] text-[#7a2332]/80 font-semibold mt-0.5"><i class="fa-solid fa-lock text-[9px] mr-0.5"></i> Kata Laluan</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laptop Top OS Menu Bar -->
+    <div class="hidden lg:flex items-center justify-between px-6 py-2 bg-white/95 backdrop-blur-md border-b border-[#ebd3d7] text-slate-700 text-xs w-full shadow-2xs flex-shrink-0 z-30">
+        <div class="flex items-center gap-3">
+            <span class="font-bold flex items-center gap-2 text-[#882d3c] text-sm">
+                <i class="fa-solid fa-laptop"></i> Alfaqeh Kidz VP Workspace
+            </span>
+            <span class="text-[#e3c1c7]">|</span>
+            <span class="text-slate-500 font-semibold">Sticky Notes Soft Burgundy Edition</span>
+        </div>
+        <div class="flex items-center gap-3 font-bold">
+            <span id="top-bar-branch-badge" class="px-3 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-[11px] font-bold">🍷 VILLA PUTRA (VP)</span>
+            <span class="flex items-center gap-1.5 text-[#9e3b4b]"><i class="fa-solid fa-circle text-[8px] text-[#9e3b4b]"></i> Online</span>
+            <span id="laptop-clock" class="font-mono bg-[#fdf2f4] text-[#882d3c] px-2.5 py-0.5 rounded-full border border-[#ebd3d7]">12:30 PM</span>
+        </div>
+    </div>
+
+    <!-- Main Laptop Full-Screen Window Wrapper -->
+    <div class="flex-1 flex flex-col md:flex-row w-full min-h-0 overflow-hidden">
+
+        <!-- Mobile Header -->
+        <header class="md:hidden bg-white/95 backdrop-blur-md border-b border-[#f0dce0] px-4 py-2.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#a33b4c] via-[#882d3c] to-[#681f2b] flex items-center justify-center text-white font-bold text-lg shadow-sm flex-shrink-0">
+                    <i class="fa-solid fa-note-sticky"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm text-slate-800 leading-tight truncate">Alfaqeh Kidz Workspace</h1>
+                    <p id="mobile-branch-subtitle" class="text-[11px] text-[#882d3c] font-bold truncate">🍷 Villa Putra (VP)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <button onclick="handleLockToggle()" title="Mod Admin" class="px-3 py-2 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-[#882d3c] text-xs font-bold flex items-center gap-1.5">
+                    <i id="mobile-lock-icon" class="fa-solid fa-user-shield"></i>
+                    <span id="mobile-lock-label">Admin</span>
+                </button>
+                <button id="mobile-menu-btn" aria-label="Buka Menu" class="w-10 h-10 rounded-xl bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] text-white flex items-center justify-center shadow-xs focus:outline-none">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sidebar Navigation (Dashboard Style) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 xl:w-80 bg-white/95 backdrop-blur-md border-r border-[#f0dce0] transform -translate-x-full md:translate-x-0 md:static md:flex-shrink-0 transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-xl md:shadow-none">
+            <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <!-- Window Traffic Lights -->
+                <div class="hidden lg:flex items-center justify-between px-5 pt-4 pb-1 flex-shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#9e3b4b] border-2 border-white shadow-xs inline-block"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#c96f7d] border-2 border-white shadow-xs inline-block"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#e6aeb7] border-2 border-white shadow-xs inline-block"></span>
+                    </div>
+                </div>
+
+                <!-- Brand Logo (Desktop) -->
+                <div class="hidden md:flex items-center gap-3.5 px-6 py-4 border-b border-[#f0dce0] flex-shrink-0">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#a33b4c] via-[#882d3c] to-[#681f2b] flex items-center justify-center text-white font-bold text-2xl shadow-md shadow-[#e6c3c9] flex-shrink-0">
+                        <i class="fa-solid fa-note-sticky"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-slate-800 tracking-tight leading-tight">Alfaqeh Kidz Workspace</h1>
+                    </div>
+                </div>
+
+                <!-- Close Button (Mobile) -->
+                <div class="md:hidden flex items-center justify-between px-6 py-4 border-b border-[#f0dce0] flex-shrink-0">
+                    <span class="font-bold text-[#882d3c]">Menu Utama</span>
+                    <button id="close-sidebar-btn" class="p-2 rounded-xl text-[#9e3b4b] hover:text-[#681f2b] hover:bg-[#fdf2f4]">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Badge Cawangan Villa Putra (Mod Guru) -->
+                <div id="guru-branch-badge" class="px-4 pt-3.5 pb-1.5 flex-shrink-0">
+                    <div class="py-2 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#9e3b4b] via-[#882d3c] to-[#722230] text-white shadow-sm">
+                        🍷 Cawangan Villa Putra (VP)
+                    </div>
+                </div>
+
+                <!-- Menu Cawangan Khas Admin (VP, DK, KM, U19, BRP) -->
+                <div id="admin-branch-switcher" class="hidden px-4 pt-3.5 pb-1.5 flex-shrink-0">
+                    <p class="px-1 text-[10px] font-bold uppercase tracking-wider text-[#9e3b4b] mb-1.5">🏢 Menu Pautan Cawangan (Admin)</p>
+                    <div class="grid grid-cols-5 gap-1 p-1 bg-[#fdf2f4] border border-[#ebd3d7] rounded-2xl">
+                        <button type="button" onclick="selectBranch('VP')" data-branch="VP" class="branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] text-white shadow-xs">VP</button>
+                        <button type="button" onclick="selectBranch('DK')" data-branch="DK" class="branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition text-[#882d3c] hover:bg-[#fae4e8]">DK</button>
+                        <button type="button" onclick="selectBranch('KM')" data-branch="KM" class="branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition text-[#882d3c] hover:bg-[#fae4e8]">KM</button>
+                        <button type="button" onclick="selectBranch('U19')" data-branch="U19" class="branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition text-[#882d3c] hover:bg-[#fae4e8]">U19</button>
+                        <button type="button" onclick="selectBranch('BRP')" data-branch="BRP" class="branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition text-[#882d3c] hover:bg-[#fae4e8]">BRP</button>
+                    </div>
+                </div>
+
+                <!-- Navigation Categories (Dashboard Style - Kemas & Teratur) -->
+                <div class="px-3.5 py-2 flex-1 min-h-0 flex flex-col overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 px-1 mb-2 flex-shrink-0">
+                        <div class="flex items-center gap-1.5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#9e3b4b]">📂 Menu Utama</p>
+                            <span id="menu-page-indicator" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]">1 / 3</span>
+                        </div>
+                        <!-- Kawalan Halaman Menu (Sebelum / Next) diletakkan di atas supaya tidak bertindih dengan RPH -->
+                        <div id="menu-pagination-controls" class="flex items-center gap-1 flex-shrink-0">
+                            <button type="button" id="menu-prev-btn" onclick="changeMenuPage(-1)" title="Halaman Sebelumnya" class="py-1 px-2.5 rounded-lg bg-[#fdf2f4] hover:bg-[#fae4e8] disabled:opacity-40 disabled:pointer-events-none text-[#882d3c] text-[11px] font-bold flex items-center gap-1 transition border border-[#ebd3d7]">
+                                <i class="fa-solid fa-chevron-left text-[9px]"></i>
+                            </button>
+                            <button type="button" id="menu-next-btn" onclick="changeMenuPage(1)" title="Halaman Seterusnya" class="py-1 px-2.5 rounded-lg bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none text-white text-[11px] font-bold flex items-center gap-1 transition shadow-2xs">
+                                Next <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <nav id="category-nav" class="flex flex-col gap-1.5">
+                        <!-- Menu dijana oleh JavaScript -->
+                    </nav>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay untuk Mobile Sidebar -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-[#3d1118]/25 backdrop-blur-xs z-30 hidden md:hidden"></div>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 min-w-0 min-h-0 flex flex-col">
+            <!-- Top Action Bar -->
+            <div class="bg-white/90 backdrop-blur-md border-b border-[#f0dce0] px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 md:sticky md:top-0 z-20 flex-shrink-0">
+                <div class="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                            <span id="current-category-badge" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center text-sm sm:text-base shadow-2xs flex-shrink-0">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </span>
+                            <h2 id="current-category-title" class="text-base sm:text-xl font-bold text-slate-800 tracking-tight truncate">Semua Pautan</h2>
+                            <span id="header-branch-pill" class="hidden sm:inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]">🍷 VILLA PUTRA</span>
+                        </div>
+                        <p id="current-category-desc" class="text-xs sm:text-sm text-slate-500 font-medium mt-1 line-clamp-2 sm:line-clamp-none">Paparan keseluruhan semua pautan laman web Cawangan Villa Putra.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5">
+                        <!-- Search Input (Full Width on Mobile) -->
+                        <div class="relative w-full sm:w-64 lg:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9e3b4b] text-xs"></i>
+                            <input type="text" id="search-input" placeholder="Cari pautan..." 
+                                class="w-full pl-9 pr-4 py-2 bg-[#fdf2f4]/80 border border-[#ebd3d7] focus:bg-white focus:border-[#a33b4c] focus:ring-2 focus:ring-[#f2d0d6] rounded-full text-xs sm:text-sm font-medium transition outline-none">
+                        </div>
+
+                        <!-- Action Buttons Row -->
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <!-- Google Sheets Sync Button (Admin Sahaja) -->
+                            <button id="gsheet-btn" onclick="openGoogleSheetModal()" title="Tetapan & Segerak Google Sheets"
+                                class="hidden flex-1 sm:flex-initial flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                                <i class="fa-solid fa-table"></i>
+                                <span id="gsheet-status-label">Google Sheets</span>
+                            </button>
+
+                            <!-- Admin Access / Lock Toggle (Desktop & Tablet) -->
+                            <button id="lock-toggle-btn" onclick="handleLockToggle()" title="Tukar Mod Dashboard Guru / Admin"
+                                class="hidden md:flex items-center gap-1.5 py-2 px-3.5 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] hover:bg-[#fae4e8] text-[#882d3c] text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                                <i id="lock-icon" class="fa-solid fa-user-shield"></i>
+                                <span id="lock-label">Log Masuk Admin</span>
+                            </button>
+
+                            <!-- Add New Button (Admin Sahaja) -->
+                            <button id="top-add-btn" onclick="openModal()" class="hidden flex-1 sm:flex-initial flex items-center justify-center gap-2 py-2 px-4 rounded-full bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:from-[#882d3c] hover:to-[#631c28] active:scale-[0.97] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#e6c3c9] transition whitespace-nowrap">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah Pautan</span>
+                            </button>
+
+                            <!-- Import Button (Sebelah Tambah Pautan - Admin Sahaja) -->
+                            <label id="top-import-btn" title="Import Fail Sandaran (.json)" class="hidden flex-1 sm:flex-initial flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] hover:bg-[#fae4e8] text-[#882d3c] text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer">
+                                <i class="fa-solid fa-upload text-[#9e3b4b]"></i>
+                                <span>Import</span>
+                                <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 p-4 sm:p-5 lg:p-8 pb-24 md:pb-8 w-full overflow-y-auto">
+                <!-- Sticky Notes Links Grid (1 col on small phone, 2 on wider phone, up to 5 on desktop) -->
+                <div id="links-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6 pt-3">
+                    <!-- Kad Sticky Note pautan akan dijana di sini -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden text-center py-16 px-4 bg-white/90 rounded-[2rem] border-2 border-dashed border-[#e3c1c7] max-w-xl mx-auto mt-4">
+                    <div class="w-16 h-16 bg-[#fdf2f4] text-[#882d3c] rounded-3xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-note-sticky"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-1">Tiada pautan ditemui</h3>
+                    <p id="empty-state-desc" class="text-sm text-slate-500 max-w-md mx-auto mb-5">Tiada pautan tersedia dalam kategori ini buat masa ini.</p>
+                    <button id="empty-add-btn" onclick="openModal()" class="hidden py-2.5 px-6 bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:opacity-95 text-white font-bold rounded-full text-sm transition inline-flex items-center gap-2 shadow-md shadow-[#e6c3c9]">
+                        <i class="fa-solid fa-plus"></i> Tambah Pautan Pertama
+                    </button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Quick Navigation Bar (HP Sahaja) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#ebd3d7] px-3 py-2 flex items-center justify-around gap-1.5 shadow-lg">
+        <button type="button" onclick="document.getElementById('mobile-menu-btn').click()" class="flex-1 py-1.5 px-2 rounded-xl hover:bg-[#fdf2f4] text-[#882d3c] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+            <i class="fa-solid fa-folder-tree text-sm"></i>
+            <span>Kategori</span>
+        </button>
+        <button type="button" onclick="activeCategory='all'; renderSidebar(); renderContent(); window.scrollTo({top:0, behavior:'smooth'});" class="flex-1 py-1.5 px-2 rounded-xl hover:bg-[#fdf2f4] text-[#882d3c] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+            <i class="fa-solid fa-layer-group text-sm"></i>
+            <span>Semua</span>
+        </button>
+        <button type="button" onclick="document.getElementById('search-input').focus()" class="flex-1 py-1.5 px-2 rounded-xl hover:bg-[#fdf2f4] text-[#882d3c] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            <span>Cari</span>
+        </button>
+        <button id="mobile-bottom-add-btn" type="button" onclick="openModal()" class="hidden flex-1 py-1.5 px-2 rounded-xl bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold shadow-xs">
+            <i class="fa-solid fa-plus text-sm"></i>
+            <span>Tambah</span>
+        </button>
+    </nav>
+
+    <!-- Laptop Bottom Status & Quick Dock Bar -->
+    <div class="hidden lg:flex items-center justify-between px-6 py-2 bg-white/95 backdrop-blur-xl border-t border-[#ebd3d7] text-xs flex-shrink-0 z-30">
+        <div class="flex items-center gap-2.5">
+            <span id="bottom-branch-pill" class="px-3 py-1 rounded-full bg-[#fdf2f4] text-[#882d3c] font-bold border border-[#ebd3d7] flex items-center gap-1.5">
+                🍷 Cawangan Villa Putra (VP)
+            </span>
+            <span id="bottom-role-hint" class="text-slate-500 font-semibold">Mod Semasa: Dashboard Guru (Akses Pantas Pautan)</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-400 font-medium">Pintasan: <kbd class="px-1.5 py-0.5 bg-[#fdf2f4] border border-[#ebd3d7] rounded text-[10px] font-bold text-[#882d3c]">Ctrl + K</kbd> Carian</span>
+        </div>
+        <div id="bottom-admin-actions" class="hidden flex items-center gap-2">
+            <button onclick="openModal()" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:opacity-95 text-white font-bold flex items-center gap-1.5 shadow-xs transition">
+                <i class="fa-solid fa-plus text-[11px]"></i> Tambah Pautan
+            </button>
+            <label class="px-3.5 py-1.5 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-upload text-[11px]"></i> Import
+                <input type="file" accept=".json" class="hidden" onchange="importData(event)">
+            </label>
+            <button onclick="exportData()" class="px-3.5 py-1.5 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-download text-[11px]"></i> Eksport Sandaran
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Sticky Note Pautan -->
+    <div id="link-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="fixed inset-0 bg-[#3d1118]/25 backdrop-blur-xs transition-opacity" onclick="closeModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-lg bg-white rounded-[2rem] shadow-2xl border-2 border-[#f0dce0] p-6 sm:p-7 transform transition-all">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 id="modal-title" class="text-xl font-bold text-[#882d3c]">Tambah Sticky Note Pautan</h3>
+                    <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-[#fdf2f4] text-[#882d3c] hover:bg-[#fae4e8] flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form id="link-form" onsubmit="saveLink(event)" class="space-y-4">
+                    <input type="hidden" id="link-id">
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#882d3c] mb-1.5">Cawangan *</label>
+                        <select id="link-branch" required class="w-full px-4 py-2.5 bg-[#fdf2f4]/60 border border-[#ebd3d7] rounded-2xl text-sm font-bold text-slate-700 focus:bg-white focus:border-[#a33b4c] outline-none transition">
+                            <option value="VP">Cawangan Villa Putra (VP)</option>
+                            <option value="DK">Cawangan DK</option>
+                            <option value="KM">Cawangan KM</option>
+                            <option value="U19">Cawangan U19</option>
+                            <option value="BRP">Cawangan BRP</option>
+                        </select>
+                    </div>
+
+                    <!-- Pilihan Tona Warna Sticky Note Soft Red Burgundy -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#882d3c] mb-2">Tona Kertas Sticky Note</label>
+                        <div class="grid grid-cols-5 gap-2" id="color-picker-group">
+                            <button type="button" onclick="selectNoteColor('burgundy')" data-color="burgundy" class="color-choice h-9 rounded-2xl bg-[#f9eaed] border-2 border-[#882d3c] flex items-center justify-center text-[#6e1f2d] text-xs font-bold transition">
+                                Merlot
+                            </button>
+                            <button type="button" onclick="selectNoteColor('rosewine')" data-color="rosewine" class="color-choice h-9 rounded-2xl bg-[#fbeef0] border-2 border-transparent flex items-center justify-center text-[#7d2938] text-xs font-bold transition">
+                                Rose
+                            </button>
+                            <button type="button" onclick="selectNoteColor('velvet')" data-color="velvet" class="color-choice h-9 rounded-2xl bg-[#f6e6ea] border-2 border-transparent flex items-center justify-center text-[#631c2b] text-xs font-bold transition">
+                                Velvet
+                            </button>
+                            <button type="button" onclick="selectNoteColor('berry')" data-color="berry" class="color-choice h-9 rounded-2xl bg-[#f7e8ef] border-2 border-transparent flex items-center justify-center text-[#6b2140] text-xs font-bold transition">
+                                Berry
+                            </button>
+                            <button type="button" onclick="selectNoteColor('blushcream')" data-color="blushcream" class="color-choice h-9 rounded-2xl bg-[#fbf0ee] border-2 border-transparent flex items-center justify-center text-[#7a312c] text-xs font-bold transition">
+                                Blush
+                            </button>
+                        </div>
+                        <input type="hidden" id="link-color" value="burgundy">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#882d3c] mb-1.5">Kategori Menu *</label>
+                        <select id="link-category" required class="w-full px-4 py-2.5 bg-[#fdf2f4]/60 border border-[#ebd3d7] rounded-2xl text-sm font-bold text-slate-700 focus:bg-white focus:border-[#a33b4c] outline-none transition">
+                            <!-- Pilihan kategori dijana oleh JS -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#882d3c] mb-1.5">Tajuk Pautan / Laman Web *</label>
+                        <input type="text" id="link-title" required placeholder="Contoh: Maklumat Pelajar 2027" 
+                            class="w-full px-4 py-2.5 bg-[#fdf2f4]/60 border border-[#ebd3d7] rounded-2xl text-sm font-bold focus:bg-white focus:border-[#a33b4c] outline-none transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#882d3c] mb-1.5">URL / Pautan Laman Web *</label>
+                        <input type="url" id="link-url" required placeholder="https://..." 
+                            class="w-full px-4 py-2.5 bg-[#fdf2f4]/60 border border-[#ebd3d7] rounded-2xl text-sm font-medium focus:bg-white focus:border-[#a33b4c] outline-none transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Catatan Ringkas (Pilihan)</label>
+                        <textarea id="link-desc" rows="2" placeholder="Nota ringkas pada sticky note..." 
+                            class="w-full px-4 py-2.5 bg-[#fdf2f4]/60 border border-[#ebd3d7] rounded-2xl text-sm font-medium focus:bg-white focus:border-[#a33b4c] outline-none transition"></textarea>
+                    </div>
+
+                    <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#f0dce0]">
+                        <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] text-sm font-bold transition">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:opacity-95 text-white text-sm font-bold shadow-md shadow-[#e6c3c9] transition">
+                            Tampal Pautan 📌
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengesahan Padam -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="fixed inset-0 bg-[#3d1118]/25 backdrop-blur-xs transition-opacity" onclick="closeConfirmModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-sm bg-white rounded-[2rem] shadow-2xl border-2 border-[#f0dce0] p-6 text-center transform transition-all">
+                <div class="w-16 h-16 rounded-3xl bg-[#fdf2f4] text-[#882d3c] flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1.5">Padam Pautan Ini?</h3>
+                <p class="text-sm text-slate-500 font-medium mb-6">Sticky note pautan yang dipadam tidak dapat dikembalikan lagi.</p>
+                <div class="flex items-center justify-center gap-3">
+                    <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] text-sm font-bold transition">
+                        Batal
+                    </button>
+                    <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 px-4 rounded-full bg-[#882d3c] hover:bg-[#681f2b] text-white text-sm font-bold shadow-md shadow-[#e6c3c9] transition">
+                        Ya, Padam
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Password Admin -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="fixed inset-0 bg-[#3d1118]/30 backdrop-blur-xs transition-opacity" onclick="closePinModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-sm bg-white rounded-[2rem] shadow-2xl border-2 border-[#f0dce0] p-6 text-center transform transition-all">
+                <div class="w-16 h-16 rounded-3xl bg-[#fdf2f4] text-[#882d3c] flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1">Akses Dashboard Admin</h3>
+                <p class="text-xs text-slate-500 font-medium mb-4">Masukkan kata laluan Admin untuk mengurus pautan, pin nota, sandaran data dan Google Sheets.</p>
+                <form onsubmit="verifyPin(event)" class="space-y-4">
+                    <input type="password" id="admin-pin-input" maxlength="10" inputmode="numeric" required placeholder="••••••"
+                        class="w-full text-center tracking-[0.4em] text-lg font-bold px-4 py-2.5 bg-[#fdf2f4]/80 border border-[#ebd3d7] rounded-2xl focus:bg-white focus:border-[#a33b4c] outline-none">
+                    <div class="flex items-center justify-center gap-3">
+                        <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 px-4 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] text-sm font-bold transition">
+                            Batal
+                        </button>
+                        <button type="submit" class="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:opacity-95 text-white text-sm font-bold shadow-md shadow-[#e6c3c9] transition">
+                            Masuk Admin
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Google Sheets Integration -->
+    <div id="gsheet-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="fixed inset-0 bg-[#3d1118]/30 backdrop-blur-xs transition-opacity" onclick="closeGoogleSheetModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl bg-white rounded-[2rem] shadow-2xl border-2 border-[#f0dce0] p-6 sm:p-7 transform transition-all">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-table"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800">Simpan Data ke Google Sheets</h3>
+                            <p class="text-xs text-slate-500 font-medium">Segerakkan semua pautan secara automatik ke Google Drive anda</p>
+                        </div>
+                    </div>
+                    <button onclick="closeGoogleSheetModal()" class="w-9 h-9 rounded-full bg-[#fdf2f4] text-[#882d3c] hover:bg-[#fae4e8] flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Input Web App URL -->
+                <form onsubmit="saveGoogleSheetUrl(event)" class="space-y-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#882d3c] mb-1.5">URL Web App Google Apps Script *</label>
+                        <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                            class="w-full px-4 py-2.5 bg-[#fdf2f4]/60 border border-[#ebd3d7] rounded-2xl text-sm font-medium focus:bg-white focus:border-[#a33b4c] outline-none transition">
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button type="submit" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan URL
+                            </button>
+                            <button type="button" onclick="syncToGoogleSheets(true)" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Hantar Sekarang
+                            </button>
+                            <button type="button" onclick="loadFromGoogleSheets(true)" class="px-4 py-2 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] text-xs sm:text-sm font-bold transition">
+                                <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Muat Turun
+                            </button>
+                        </div>
+                        <button type="button" onclick="disconnectGoogleSheets()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">
+                            Putuskan Sambungan
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Panduan Pemasangan Apps Script -->
+                <div class="bg-[#fdf2f4]/70 border border-[#ebd3d7] rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold text-[#882d3c] uppercase tracking-wider">📋 Cara Sambung ke Google Sheets (Sekali Sahaja):</p>
+                        <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-full bg-white border border-[#ebd3d7] hover:bg-[#fae4e8] text-[#882d3c] text-[11px] font-bold transition">
+                            <i class="fa-solid fa-copy mr-1"></i> Salin Kod Skrip
+                        </button>
+                    </div>
+                    <ol class="text-xs text-slate-600 space-y-1 list-decimal list-inside font-medium">
+                        <li>Buka <strong>Google Sheets</strong> baru, klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
+                        <li>Padam kod asal dan tampal (<em>paste</em>) kod di bawah, kemudian tekan <strong>Save (💾)</strong>.</li>
+                        <li>Klik <strong>Deploy &gt; New deployment</strong> &gt; pilih jenis <strong>Web app</strong>.</li>
+                        <li>Set <em>Execute as:</em> <strong>Me</strong> dan <em>Who has access:</em> <strong>Anyone</strong>, kemudian klik <strong>Deploy</strong>.</li>
+                        <li>Salin <strong>Web app URL</strong> yang diberikan dan tampal di ruangan atas.</li>
+                    </ol>
+                    <pre id="apps-script-code" class="bg-slate-900 text-emerald-300 text-[11px] p-3 rounded-xl overflow-x-auto font-mono leading-relaxed select-all">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  if (data.length &lt;= 1) {
+    return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+  }
+  var headers = data[0];
+  var rows = [];
+  for (var i = 1; i &lt; data.length; i++) {
+    var obj = {};
+    for (var j = 0; j &lt; headers.length; j++) {
+      obj[headers[j]] = data[i][j];
+    }
+    obj.pinned = (obj.pinned === true || obj.pinned === 'TRUE' || obj.pinned === 'true');
+    rows.push(obj);
+  }
+  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var payload = JSON.parse(e.postData.contents);
+  var links = payload.links || [];
+  sheet.clearContents();
+  var headers = ['id', 'branch', 'category', 'title', 'url', 'desc', 'color', 'tilt', 'pinned'];
+  sheet.appendRow(headers);
+  links.forEach(function(item) {
+    sheet.appendRow([
+      item.id || '',
+      item.branch || 'VP',
+      item.category || '',
+      item.title || '',
+      item.url || '',
+      item.desc || '',
+      item.color || 'burgundy',
+      item.tilt || '-rotate-1',
+      Boolean(item.pinned)
+    ]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success', count: links.length })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white text-slate-800 px-5 py-3 rounded-full shadow-xl flex items-center gap-3 text-sm font-bold border border-[#ebd3d7]">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-[#882d3c]"></i>
+            <span id="toast-msg">Berjaya!</span>
+        </div>
+    </div>
+
+    <script>
+        // Definisi Kategori Menu (Dikemaskan & Tersusun)
+        const CATEGORIES = [
+            { id: 'all', name: 'Semua Pautan', icon: 'fa-layer-group', desc: 'Paparan keseluruhan semua pautan laman web Cawangan Villa Putra.' },
+            { id: 'mengaji', name: 'Rekod Mengaji, Pantas Baca & Tuisyen', icon: 'fa-book-quran', desc: 'Rekod perkembangan bacaan Iqra\', Al-Quran, Pantas Baca dan kelas tuisyen.' },
+            { id: 'pelajar2027', name: 'Maklumat Pelajar 2027', icon: 'fa-children', desc: 'Senarai nama, maklumat peribadi dan pendaftaran pelajar sesi 2027.' },
+            { id: 'rph', name: 'Rancangan Pengajaran (RPH)', icon: 'fa-clipboard-list', desc: 'Rancangan Pengajaran Harian guru-guru tadika.' },
+            { id: 'pentaksiran', name: 'Pentaksiran Murid', icon: 'fa-chart-line', desc: 'Penilaian perkembangan murid, rekod prestasi dan laporan pentaksiran.' },
+            { id: 'modul', name: 'Modul Tadika', icon: 'fa-shapes', desc: 'Bahan bantu mengajar, lembaran kerja dan modul pembelajaran.' },
+            { id: 'takwim2027', name: 'Takwim Tahunan 2027', icon: 'fa-calendar-check', desc: 'Perancangan takwim tahunan dan jadual penting sesi 2027.' },
+            { id: 'jadualtugasan', name: 'Jadual Tugasan Bulanan', icon: 'fa-calendar-week', desc: 'Agihan dan jadual tugasan guru serta kakitangan setiap bulan.' },
+            { id: 'aktiviti', name: 'Aktiviti Bulanan', icon: 'fa-calendar-days', desc: 'Perancangan program, sambutan dan aktiviti bulanan murid.' },
+            { id: 'contohaktiviti', name: 'Contoh Aktiviti', icon: 'fa-lightbulb', desc: 'Rujukan idea dan contoh aktiviti kreatif untuk sesi pembelajaran.' },
+            { id: 'resitclaim', name: 'No Resit Claim', icon: 'fa-receipt', desc: 'Rekod nombor resit tuntutan (claim) perbelanjaan dan pembelian cawangan.' }
+        ];
+
+        // Palet Warna Sticky Note Soft Red Burgundy
+        const STICKY_BURGUNDY_THEMES = {
+            burgundy: {
+                bg: 'bg-[#f9eaed]',
+                border: 'border-[#e4bec6]',
+                badge: 'bg-[#f2d6dc] text-[#7a2332]',
+                titleText: 'text-[#5c1824]'
+            },
+            rosewine: {
+                bg: 'bg-[#fbeef0]',
+                border: 'border-[#ecc6cd]',
+                badge: 'bg-[#f5dce1] text-[#882d3c]',
+                titleText: 'text-[#661e2b]'
+            },
+            velvet: {
+                bg: 'bg-[#f6e6ea]',
+                border: 'border-[#dfb7c1]',
+                badge: 'bg-[#ecd0d7] text-[#6b1d2e]',
+                titleText: 'text-[#521422]'
+            },
+            berry: {
+                bg: 'bg-[#f7e8ef]',
+                border: 'border-[#e2bdd0]',
+                badge: 'bg-[#eed2e0] text-[#732347]',
+                titleText: 'text-[#571835]'
+            },
+            blushcream: {
+                bg: 'bg-[#fbf0ee]',
+                border: 'border-[#ebd0cb]',
+                badge: 'bg-[#f4dfdb] text-[#82342e]',
+                titleText: 'text-[#61231f]'
+            }
+        };
+
+        const NOTE_COLOR_KEYS = ['burgundy', 'rosewine', 'velvet', 'berry', 'blushcream'];
+        const NOTE_TILTS = ['-rotate-1', 'rotate-1', 'rotate-0'];
+
+        // Data Pautan Awal Dikosongkan
+        const DEFAULT_LINKS = [];
+
+        // Keadaan Aplikasi (State)
+        const BRANCHES = {
+            VP: { code: 'VP', label: 'Villa Putra (VP)', short: 'VILLA PUTRA (VP)' },
+            DK: { code: 'DK', label: 'Cawangan DK', short: 'CAWANGAN DK' },
+            KM: { code: 'KM', label: 'Cawangan KM', short: 'CAWANGAN KM' },
+            U19: { code: 'U19', label: 'Cawangan U19', short: 'CAWANGAN U19' },
+            BRP: { code: 'BRP', label: 'Cawangan BRP', short: 'CAWANGAN BRP' }
+        };
+        let links = [];
+        let activeBranch = 'VP';
+        let activeCategory = 'all';
+        let menuPage = 0;
+        const MENU_ITEMS_PER_PAGE = 4;
+        let searchQuery = '';
+        let deleteTargetId = null;
+        let isAdmin = sessionStorage.getItem('alfaqeh_kidz_vp_admin') === 'true';
+        let activeDashboardPage = sessionStorage.getItem('alfaqeh_kidz_vp_page') || '';
+        const ADMIN_PASSWORD = '961396';
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycby7IPORvkOFcbDCAfrAZ7STKe3Nc72WgcM_ow1lL4yaaEL8XlvhKBbeaEDieoqOLFOM/exec';
+        let googleSheetUrl = localStorage.getItem('alfaqeh_kidz_vp_gsheet_url') || DEFAULT_GSHEET_URL;
+
+        // Tukar Cawangan (Admin Sahaja: VP, DK, KM, U19, BRP)
+        function selectBranch(branchCode) {
+            if (!isAdmin && branchCode !== 'VP') {
+                switchToAdmin();
+                return;
+            }
+            if (!BRANCHES[branchCode]) return;
+            activeBranch = branchCode;
+            updateBranchUI();
+            renderSidebar();
+            renderContent();
+        }
+
+        function updateBranchUI() {
+            const branchInfo = BRANCHES[activeBranch] || BRANCHES.VP;
+            const topBadge = document.getElementById('top-bar-branch-badge');
+            const mobileSub = document.getElementById('mobile-branch-subtitle');
+            const headerPill = document.getElementById('header-branch-pill');
+            const bottomPill = document.getElementById('bottom-branch-pill');
+
+            if (topBadge) topBadge.textContent = `🍷 ${branchInfo.short}`;
+            if (mobileSub) mobileSub.textContent = `🍷 ${branchInfo.label}`;
+            if (headerPill) headerPill.textContent = `🍷 ${branchInfo.short}`;
+            if (bottomPill) bottomPill.textContent = `🍷 ${branchInfo.label}`;
+
+            document.querySelectorAll('.branch-tab-btn').forEach(btn => {
+                const isSelected = btn.dataset.branch === activeBranch;
+                if (isSelected) {
+                    btn.className = 'branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] text-white shadow-xs';
+                } else {
+                    btn.className = 'branch-tab-btn py-1.5 rounded-xl text-[11px] font-bold transition text-[#882d3c] hover:bg-[#fae4e8]';
+                }
+            });
+        }
+
+        // Kawalan Halaman Utama Pemilihan Dashboard (Guru / Admin)
+        function updatePortalPageVisibility() {
+            const landing = document.getElementById('portal-landing-page');
+            if (!landing) return;
+            if (activeDashboardPage === 'guru' || activeDashboardPage === 'admin') {
+                landing.classList.add('hidden');
+            } else {
+                landing.classList.remove('hidden');
+            }
+        }
+
+        function enterGuruDashboard() {
+            isAdmin = false;
+            activeBranch = 'VP';
+            activeDashboardPage = 'guru';
+            sessionStorage.setItem('alfaqeh_kidz_vp_admin', 'false');
+            sessionStorage.setItem('alfaqeh_kidz_vp_page', 'guru');
+            updatePortalPageVisibility();
+            updateBranchUI();
+            updateLockUI();
+            renderSidebar();
+            renderContent();
+            showToast('Selamat datang ke Dashboard Guru 👩‍🏫');
+        }
+
+        function openAdminLandingLogin() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+        }
+
+        // Inisialisasi Aplikasi
+        function init() {
+            const savedData = localStorage.getItem('alfaqeh_kidz_links_vp');
+            if (savedData) {
+                try {
+                    links = JSON.parse(savedData).map((item, idx) => ({
+                        ...item,
+                        branch: BRANCHES[item.branch] ? item.branch : 'VP',
+                        category: item.category === 'pelajar2026' ? 'pelajar2027' : item.category,
+                        color: STICKY_BURGUNDY_THEMES[item.color] ? item.color : NOTE_COLOR_KEYS[idx % NOTE_COLOR_KEYS.length],
+                        tilt: item.tilt || NOTE_TILTS[idx % NOTE_TILTS.length]
+                    }));
+                } catch (e) {
+                    links = [];
+                }
+            } else {
+                links = [];
+            }
+
+            localStorage.setItem('alfaqeh_kidz_links_vp', JSON.stringify(links));
+
+            if (!isAdmin) {
+                activeBranch = 'VP';
+            }
+
+            populateCategorySelect();
+            updatePortalPageVisibility();
+            updateBranchUI();
+            updateLockUI();
+            updateGoogleSheetUI();
+            renderSidebar();
+            renderContent();
+            setupEventListeners();
+
+            if (googleSheetUrl) {
+                loadFromGoogleSheets(false);
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('alfaqeh_kidz_links_vp', JSON.stringify(links));
+            if (googleSheetUrl) {
+                syncToGoogleSheets(false);
+            }
+        }
+
+        // Jana pilihan dropdown dalam modal
+        function populateCategorySelect() {
+            const select = document.getElementById('link-category');
+            if (!select) return;
+            select.innerHTML = '';
+            CATEGORIES.filter(c => c.id !== 'all').forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.name;
+                select.appendChild(option);
+            });
+        }
+
+        // Papar Menu Sidebar dalam satu ruang tetap dengan kawalan Next / Sebelum
+        function changeMenuPage(delta) {
+            const totalPages = Math.max(1, Math.ceil(CATEGORIES.length / MENU_ITEMS_PER_PAGE));
+            menuPage = Math.min(Math.max(0, menuPage + delta), totalPages - 1);
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('category-nav');
+            if (!nav) return;
+            nav.innerHTML = '';
+
+            const branchLinks = links.filter(l => l.branch === activeBranch);
+            const totalPages = Math.max(1, Math.ceil(CATEGORIES.length / MENU_ITEMS_PER_PAGE));
+            if (menuPage >= totalPages) menuPage = totalPages - 1;
+
+            const startIdx = menuPage * MENU_ITEMS_PER_PAGE;
+            const visibleCategories = CATEGORIES.slice(startIdx, startIdx + MENU_ITEMS_PER_PAGE);
+
+            const pageIndicator = document.getElementById('menu-page-indicator');
+            const prevBtn = document.getElementById('menu-prev-btn');
+            const nextBtn = document.getElementById('menu-next-btn');
+            const paginationControls = document.getElementById('menu-pagination-controls');
+
+            if (pageIndicator) pageIndicator.textContent = `${menuPage + 1} / ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = menuPage === 0;
+            if (nextBtn) nextBtn.disabled = menuPage >= totalPages - 1;
+            if (paginationControls) {
+                paginationControls.classList.toggle('hidden', totalPages <= 1);
+            }
+
+            visibleCategories.forEach(cat => {
+                const count = cat.id === 'all' 
+                    ? branchLinks.length 
+                    : branchLinks.filter(l => l.category === cat.id).length;
+
+                const isActive = activeCategory === cat.id;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    activeCategory = cat.id;
+                    renderSidebar();
+                    renderContent();
+                    closeMobileSidebar();
+                };
+                btn.className = `w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl text-left transition-all duration-150 ${
+                    isActive 
+                        ? 'bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] text-white shadow-sm' 
+                        : 'text-slate-600 hover:bg-[#fdf2f4] hover:text-[#882d3c]'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-xl flex-shrink-0 flex items-center justify-center ${
+                            isActive ? 'bg-white/20 text-white' : 'bg-[#fdf2f4] text-[#882d3c]'
+                        }">
+                            <i class="fa-solid ${cat.icon} text-xs"></i>
+                        </span>
+                        <span class="text-xs font-bold truncate">${cat.name}</span>
+                    </div>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full font-bold flex-shrink-0 ${
+                        isActive ? 'bg-white/25 text-white' : 'bg-[#fdf2f4] text-[#882d3c]'
+                    }">${count}</span>
+                `;
+
+                nav.appendChild(btn);
+            });
+        }
+
+        // Fungsi Integrasi Google Sheets
+        function openGoogleSheetModal() {
+            document.getElementById('gsheet-url-input').value = googleSheetUrl;
+            document.getElementById('gsheet-modal').classList.remove('hidden');
+        }
+
+        function closeGoogleSheetModal() {
+            document.getElementById('gsheet-modal').classList.add('hidden');
+        }
+
+        function saveGoogleSheetUrl(e) {
+            e.preventDefault();
+            const url = document.getElementById('gsheet-url-input').value.trim();
+            if (!url) return;
+            googleSheetUrl = url;
+            localStorage.setItem('alfaqeh_kidz_vp_gsheet_url', googleSheetUrl);
+            updateGoogleSheetUI();
+            showToast('URL Google Sheets disimpan!');
+            syncToGoogleSheets(true);
+        }
+
+        function disconnectGoogleSheets() {
+            googleSheetUrl = '';
+            localStorage.removeItem('alfaqeh_kidz_vp_gsheet_url');
+            document.getElementById('gsheet-url-input').value = '';
+            updateGoogleSheetUI();
+            showToast('Sambungan Google Sheets diputuskan.', 'rose');
+        }
+
+        function updateGoogleSheetUI() {
+            const btn = document.getElementById('gsheet-btn');
+            const label = document.getElementById('gsheet-status-label');
+            if (!btn || !label) return;
+            if (googleSheetUrl) {
+                btn.className = 'flex items-center gap-1.5 py-2 px-3.5 rounded-full bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold transition whitespace-nowrap';
+                label.textContent = 'Sheets Aktif ✓';
+            } else {
+                btn.className = 'flex items-center gap-1.5 py-2 px-3.5 rounded-full bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-bold transition whitespace-nowrap';
+                label.textContent = 'Google Sheets';
+            }
+        }
+
+        async function syncToGoogleSheets(notify = false) {
+            if (!googleSheetUrl) return;
+            try {
+                await fetch(googleSheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ branch: 'VP', links })
+                });
+                if (notify) {
+                    showToast('Data berjaya dihantar ke Google Sheets! 📊');
+                }
+            } catch (err) {
+                if (notify) {
+                    showToast('Gagal menghantar data ke Google Sheets.', 'rose');
+                }
+            }
+        }
+
+        async function loadFromGoogleSheets(notify = false) {
+            if (!googleSheetUrl) return;
+            try {
+                const res = await fetch(googleSheetUrl);
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    links = data
+                        .map((item, idx) => ({
+                            id: String(item.id || Date.now() + idx),
+                            branch: BRANCHES[item.branch] ? item.branch : 'VP',
+                            category: item.category || 'all',
+                            title: item.title || 'Pautan Tanpa Tajuk',
+                            url: item.url || 'https://',
+                            desc: item.desc || '',
+                            color: STICKY_BURGUNDY_THEMES[item.color] ? item.color : NOTE_COLOR_KEYS[idx % NOTE_COLOR_KEYS.length],
+                            tilt: item.tilt || NOTE_TILTS[idx % NOTE_TILTS.length],
+                            pinned: Boolean(item.pinned)
+                        }));
+                    localStorage.setItem('alfaqeh_kidz_links_vp', JSON.stringify(links));
+                    renderSidebar();
+                    renderContent();
+                    if (notify) showToast('Data dimuat turun dari Google Sheets! 📥');
+                } else if (notify) {
+                    showToast('Tiada rekod ditemui dalam Google Sheets.', 'rose');
+                }
+            } catch (err) {
+                if (notify) {
+                    showToast('Tidak dapat membaca data dari Google Sheets.', 'rose');
+                }
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const codeText = document.getElementById('apps-script-code').textContent;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = codeText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kod Apps Script disalin ke papan keratan! 📋');
+            } catch (err) {
+                showToast('Gagal menyalin kod skrip.', 'rose');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // Papar Kandungan Utama & Kad Pautan Sticky Note dalam Grid View
+        function renderContent() {
+            const currentCat = CATEGORIES.find(c => c.id === activeCategory) || CATEGORIES[0];
+            const branchInfo = BRANCHES[activeBranch] || BRANCHES.VP;
+
+            // Kemaskini Header dengan semakan keselamatan elemen
+            const titleEl = document.getElementById('current-category-title');
+            const descEl = document.getElementById('current-category-desc');
+            const badgeEl = document.getElementById('current-category-badge');
+            if (titleEl) titleEl.textContent = currentCat.name;
+            if (descEl) descEl.textContent = currentCat.desc.replace('Cawangan Villa Putra', branchInfo.label);
+            if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid ${currentCat.icon}"></i>`;
+
+            // Tapis pautan mengikut cawangan, kategori & carian, dan susun pautan Pin di atas
+            const filteredLinks = links.filter(link => {
+                const matchBranch = link.branch === activeBranch;
+                const matchCat = activeCategory === 'all' || link.category === activeCategory;
+                const q = searchQuery.toLowerCase();
+                const matchSearch = !q || 
+                    link.title.toLowerCase().includes(q) || 
+                    (link.desc && link.desc.toLowerCase().includes(q));
+                return matchBranch && matchCat && matchSearch;
+            }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            const container = document.getElementById('links-container');
+            const emptyState = document.getElementById('empty-state');
+            container.innerHTML = '';
+
+            if (filteredLinks.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            filteredLinks.forEach((link, idx) => {
+                const isPinned = Boolean(link.pinned);
+                const colorKey = STICKY_BURGUNDY_THEMES[link.color] ? link.color : NOTE_COLOR_KEYS[idx % NOTE_COLOR_KEYS.length];
+                const theme = STICKY_BURGUNDY_THEMES[colorKey] || STICKY_BURGUNDY_THEMES.burgundy;
+                const tiltClass = link.tilt || NOTE_TILTS[idx % NOTE_TILTS.length];
+                const catObj = CATEGORIES.find(c => c.id === link.category);
+
+                const card = document.createElement('div');
+                card.className = `sticky-card folded-corner group ${theme.bg} rounded-3xl border-2 ${isPinned ? 'border-[#882d3c]' : theme.border} ${tiltClass} p-4 pt-6 flex flex-col justify-between gap-3`;
+
+                const editDeleteButtons = !isAdmin ? '' : `
+                    <button onclick="editLink('${link.id}')" title="Edit" class="w-7 h-7 rounded-full bg-white/80 text-[#882d3c] hover:bg-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-pen text-[11px]"></i>
+                    </button>
+                    <button onclick="promptDelete('${link.id}')" title="Padam" class="w-7 h-7 rounded-full bg-white/80 text-[#9e3b4b] hover:bg-[#882d3c] hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-trash text-[11px]"></i>
+                    </button>
+                `;
+
+                const descHtml = link.desc 
+                    ? `<p class="text-xs text-slate-600 font-medium line-clamp-2 leading-relaxed mt-1">${escapeHtml(link.desc)}</p>` 
+                    : '';
+
+                card.innerHTML = `
+                    <!-- Washi Tape -->
+                    <div class="washi-tape"></div>
+
+                    <div>
+                        <div class="flex items-center justify-between gap-1.5 mb-2">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold truncate max-w-[75%] ${theme.badge}">
+                                ${catObj ? escapeHtml(catObj.name) : `Pautan ${activeBranch}`}
+                            </span>
+                            ${isAdmin ? `
+                            <button onclick="togglePin('${link.id}')" title="${isPinned ? 'Nyahpin Pautan' : 'Pin di Atas'}" 
+                                class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center transition ${isPinned ? 'bg-[#882d3c] text-white shadow-2xs' : 'bg-white/80 text-[#9e3b4b]/60 hover:text-[#882d3c] hover:bg-white'}">
+                                <i class="fa-solid fa-thumbtack text-[11px] ${isPinned ? 'rotate-45' : ''}"></i>
+                            </button>` : (isPinned ? `
+                            <span title="Pautan Penting" class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center bg-[#882d3c] text-white shadow-2xs">
+                                <i class="fa-solid fa-thumbtack text-[11px] rotate-45"></i>
+                            </span>` : '')}
+                        </div>
+
+                        <h3 class="font-bold text-sm sm:text-base ${theme.titleText} leading-snug break-words">
+                            ${escapeHtml(link.title)}
+                        </h3>
+                        ${descHtml}
+                    </div>
+
+                    <div class="flex items-center justify-between gap-1.5 pt-2.5 border-t border-[#882d3c]/10">
+                        <div class="flex items-center gap-1">
+                            <button onclick="copyUrl('${escapeHtml(link.url)}')" title="Salin Pautan (WhatsApp)" class="w-7 h-7 rounded-full bg-white/80 text-[#882d3c] hover:bg-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-copy text-[11px]"></i>
+                            </button>
+                            ${editDeleteButtons}
+                        </div>
+                        <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" 
+                           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#9e3b4b] to-[#7a2533] hover:from-[#882d3c] hover:to-[#631c28] text-white text-xs font-bold transition-all shadow-xs">
+                            <span>Buka</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Pilihan warna sticky note dalam modal
+        function selectNoteColor(colorKey) {
+            document.getElementById('link-color').value = colorKey;
+            document.querySelectorAll('.color-choice').forEach(btn => {
+                if (btn.dataset.color === colorKey) {
+                    btn.classList.remove('border-transparent');
+                    btn.classList.add('border-[#882d3c]', 'scale-105');
+                } else {
+                    btn.classList.add('border-transparent');
+                    btn.classList.remove('border-[#882d3c]', 'scale-105');
+                }
+            });
+        }
+
+        // Fungsi Pin Pautan Penting (Admin Sahaja)
+        function togglePin(id) {
+            if (!isAdmin) {
+                switchToAdmin();
+                return;
+            }
+            const index = links.findIndex(l => l.id === id);
+            if (index !== -1) {
+                links[index].pinned = !links[index].pinned;
+                saveToStorage();
+                renderContent();
+                showToast(links[index].pinned ? 'Sticky note dipin di atas! 📌' : 'Pin pautan dialihkan.');
+            }
+        }
+
+        // Pengurusan Dashboard Guru & Dashboard Admin
+        function switchToGuru() {
+            isAdmin = false;
+            activeBranch = 'VP';
+            activeDashboardPage = 'guru';
+            sessionStorage.setItem('alfaqeh_kidz_vp_admin', 'false');
+            sessionStorage.setItem('alfaqeh_kidz_vp_page', 'guru');
+            updatePortalPageVisibility();
+            updateBranchUI();
+            updateLockUI();
+            renderSidebar();
+            renderContent();
+            closeMobileSidebar();
+            showToast('Bertukar ke Dashboard Guru 👩‍🏫');
+        }
+
+        function switchToAdmin() {
+            if (isAdmin) return;
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+        }
+
+        function handleLockToggle() {
+            if (isAdmin) {
+                switchToGuru();
+            } else {
+                switchToAdmin();
+            }
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+
+        function verifyPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('admin-pin-input').value.trim();
+            if (entered === ADMIN_PASSWORD) {
+                isAdmin = true;
+                activeDashboardPage = 'admin';
+                sessionStorage.setItem('alfaqeh_kidz_vp_admin', 'true');
+                sessionStorage.setItem('alfaqeh_kidz_vp_page', 'admin');
+                closePinModal();
+                closeMobileSidebar();
+                updatePortalPageVisibility();
+                updateBranchUI();
+                updateLockUI();
+                renderSidebar();
+                renderContent();
+                showToast('Selamat datang ke Dashboard Admin! 🛡️');
+            } else {
+                showToast('Kata laluan Admin salah. Cuba lagi.', 'rose');
+                document.getElementById('admin-pin-input').value = '';
+            }
+        }
+
+        function updateLockUI() {
+            const btn = document.getElementById('lock-toggle-btn');
+            const icon = document.getElementById('lock-icon');
+            const label = document.getElementById('lock-label');
+            const mobileIcon = document.getElementById('mobile-lock-icon');
+            const mobileLabel = document.getElementById('mobile-lock-label');
+            const mobileBottomAdd = document.getElementById('mobile-bottom-add-btn');
+            const topAddBtn = document.getElementById('top-add-btn');
+            const topImportBtn = document.getElementById('top-import-btn');
+            const gsheetBtn = document.getElementById('gsheet-btn');
+            const bottomActions = document.getElementById('bottom-admin-actions');
+            const bottomHint = document.getElementById('bottom-role-hint');
+            const emptyAddBtn = document.getElementById('empty-add-btn');
+            const emptyDesc = document.getElementById('empty-state-desc');
+            const guruBranchBadge = document.getElementById('guru-branch-badge');
+            const adminBranchSwitcher = document.getElementById('admin-branch-switcher');
+
+            if (isAdmin) {
+                // Aktifkan UI Dashboard Admin (Termasuk Menu Pautan VP, DK, KM, U19, BRP)
+                btn.className = 'hidden md:flex items-center gap-1.5 py-2 px-3.5 rounded-full bg-[#fae4e8] border border-[#e3b8c0] hover:bg-[#f5d0d7] text-[#7a2332] text-xs sm:text-sm font-bold transition whitespace-nowrap';
+                icon.className = 'fa-solid fa-right-from-bracket';
+                label.textContent = 'Keluar Admin';
+                if (mobileIcon) mobileIcon.className = 'fa-solid fa-right-from-bracket';
+                if (mobileLabel) mobileLabel.textContent = 'Keluar';
+                if (mobileBottomAdd) mobileBottomAdd.classList.remove('hidden');
+
+                if (guruBranchBadge) guruBranchBadge.classList.add('hidden');
+                if (adminBranchSwitcher) adminBranchSwitcher.classList.remove('hidden');
+
+                if (topAddBtn) topAddBtn.classList.remove('hidden');
+                if (topImportBtn) topImportBtn.classList.remove('hidden');
+                if (gsheetBtn) gsheetBtn.classList.remove('hidden');
+                if (bottomActions) bottomActions.classList.remove('hidden');
+                if (emptyAddBtn) emptyAddBtn.classList.remove('hidden');
+                if (emptyDesc) emptyDesc.textContent = `Tampal sticky note pautan laman web pertama bagi ${(BRANCHES[activeBranch] || BRANCHES.VP).label} dalam menu ini.`;
+                if (bottomHint) bottomHint.textContent = 'Mod Semasa: Admin (Akses Semua Cawangan: VP, DK, KM, U19, BRP)';
+            } else {
+                // Aktifkan UI Dashboard Guru (VP Sahaja)
+                btn.className = 'hidden md:flex items-center gap-1.5 py-2 px-3.5 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] hover:bg-[#fae4e8] text-[#882d3c] text-xs sm:text-sm font-bold transition whitespace-nowrap';
+                icon.className = 'fa-solid fa-user-shield';
+                label.textContent = 'Log Masuk Admin';
+                if (mobileIcon) mobileIcon.className = 'fa-solid fa-user-shield';
+                if (mobileLabel) mobileLabel.textContent = 'Admin';
+                if (mobileBottomAdd) mobileBottomAdd.classList.add('hidden');
+
+                if (guruBranchBadge) guruBranchBadge.classList.remove('hidden');
+                if (adminBranchSwitcher) adminBranchSwitcher.classList.add('hidden');
+
+                if (topAddBtn) topAddBtn.classList.add('hidden');
+                if (topImportBtn) topImportBtn.classList.add('hidden');
+                if (gsheetBtn) gsheetBtn.classList.add('hidden');
+                if (bottomActions) bottomActions.classList.add('hidden');
+                if (emptyAddBtn) emptyAddBtn.classList.add('hidden');
+                if (emptyDesc) emptyDesc.textContent = 'Tiada pautan tersedia dalam kategori ini buat masa ini.';
+                if (bottomHint) bottomHint.textContent = 'Mod Semasa: Guru (Akses Pantas Pautan VP)';
+            }
+        }
+
+        // Pengurusan Modal Tambah / Edit (Admin Sahaja)
+        function openModal(editItem = null) {
+            if (!isAdmin) {
+                switchToAdmin();
+                return;
+            }
+            const modal = document.getElementById('link-modal');
+            const titleEl = document.getElementById('modal-title');
+            const form = document.getElementById('link-form');
+            
+            form.reset();
+
+            if (editItem) {
+                titleEl.textContent = `Kemaskini Sticky Note Pautan (${editItem.branch || activeBranch})`;
+                document.getElementById('link-id').value = editItem.id;
+                document.getElementById('link-branch').value = BRANCHES[editItem.branch] ? editItem.branch : activeBranch;
+                document.getElementById('link-category').value = editItem.category;
+                document.getElementById('link-title').value = editItem.title;
+                document.getElementById('link-url').value = editItem.url;
+                document.getElementById('link-desc').value = editItem.desc || '';
+                const safeColor = STICKY_BURGUNDY_THEMES[editItem.color] ? editItem.color : 'burgundy';
+                selectNoteColor(safeColor);
+            } else {
+                titleEl.textContent = `Tambah Sticky Note Pautan (${activeBranch})`;
+                document.getElementById('link-id').value = '';
+                document.getElementById('link-branch').value = activeBranch;
+                selectNoteColor('burgundy');
+                if (activeCategory !== 'all') {
+                    document.getElementById('link-category').value = activeCategory;
+                }
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('link-modal').classList.add('hidden');
+        }
+
+        function saveLink(e) {
+            e.preventDefault();
+            const id = document.getElementById('link-id').value;
+            const branch = document.getElementById('link-branch').value || activeBranch;
+            const category = document.getElementById('link-category').value;
+            const title = document.getElementById('link-title').value.trim();
+            let url = document.getElementById('link-url').value.trim();
+            const desc = document.getElementById('link-desc').value.trim();
+            const color = document.getElementById('link-color').value || 'burgundy';
+
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            if (id) {
+                // Edit
+                const index = links.findIndex(l => l.id === id);
+                if (index !== -1) {
+                    const existingPin = Boolean(links[index].pinned);
+                    const existingTilt = links[index].tilt || '-rotate-1';
+                    links[index] = { id, branch, category, title, url, desc, color, tilt: existingTilt, pinned: existingPin };
+                    showToast(`Sticky note pautan ${(BRANCHES[branch] || BRANCHES.VP).label} dikemaskini! 🍷`);
+                }
+            } else {
+                // Baru
+                const randomTilt = NOTE_TILTS[Math.floor(Math.random() * NOTE_TILTS.length)];
+                const newLink = {
+                    id: Date.now().toString(),
+                    branch,
+                    category,
+                    title,
+                    url,
+                    desc,
+                    color,
+                    tilt: randomTilt,
+                    pinned: false
+                };
+                links.unshift(newLink);
+                showToast(`Pautan ditampal ke ${(BRANCHES[branch] || BRANCHES.VP).label}! 📌`);
+            }
+
+            activeBranch = branch;
+            updateBranchUI();
+            saveToStorage();
+            renderSidebar();
+            renderContent();
+            closeModal();
+        }
+
+        function editLink(id) {
+            const item = links.find(l => l.id === id);
+            if (item) openModal(item);
+        }
+
+        // Pengurusan Padam dengan Modal Pengesahan
+        function promptDelete(id) {
+            deleteTargetId = id;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            deleteTargetId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (deleteTargetId) {
+                links = links.filter(l => l.id !== deleteTargetId);
+                saveToStorage();
+                renderSidebar();
+                renderContent();
+                showToast('Pautan telah dipadam.', 'rose');
+                closeConfirmModal();
+            }
+        });
+
+        // Salin URL ke Clipboard menggunakan execCommand (selamat dalam iframe)
+        function copyUrl(url) {
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Pautan disalin ke papan keratan! 📋');
+            } catch (err) {
+                showToast('Gagal menyalin pautan.', 'rose');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Eksport & Import JSON untuk sandaran data VP
+        function exportData() {
+            const dataStr = JSON.stringify(links, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Alfaqeh_Kidz_Villa_Putra_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Fail sandaran Villa Putra berjaya dimuat turun!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        links = imported
+                            .map((item, idx) => ({
+                                ...item,
+                                branch: BRANCHES[item.branch] ? item.branch : 'VP',
+                                color: STICKY_BURGUNDY_THEMES[item.color] ? item.color : NOTE_COLOR_KEYS[idx % NOTE_COLOR_KEYS.length],
+                                tilt: item.tilt || NOTE_TILTS[idx % NOTE_TILTS.length]
+                            }));
+                        saveToStorage();
+                        renderSidebar();
+                        renderContent();
+                        showToast('Data semua cawangan berjaya dipulihkan!');
+                    } else {
+                        showToast('Format fail tidak sah.', 'rose');
+                    }
+                } catch (err) {
+                    showToast('Ralat membaca fail sandaran.', 'rose');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Utiliti Toast & Keselamatan HTML
+        function showToast(msg, type = 'burgundy') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = msg;
+            toastIcon.className = type === 'rose' 
+                ? 'fa-solid fa-circle-exclamation text-[#882d3c]' 
+                : 'fa-solid fa-circle-check text-[#882d3c]';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Mobile Sidebar & Search Listeners
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+        }
+
+        function setupEventListeners() {
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.remove('hidden');
+            });
+
+            document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+            document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderContent();
+            });
+
+            // Jam langsung pada bar atas laptop
+            updateLaptopClock();
+            setInterval(updateLaptopClock, 10000);
+        }
+
+        function updateLaptopClock() {
+            const clockEl = document.getElementById('laptop-clock');
+            if (!clockEl) return;
+            const now = new Date();
+            clockEl.textContent = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Mulakan aplikasi dengan selamat apabila DOM sedia
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof init === 'function') init();
+            });
+        } else {
+            if (typeof init === 'function') init();
+        }
+    </script>
+</body>
+</html>
